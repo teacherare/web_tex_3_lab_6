@@ -35,6 +35,11 @@
                         Welcome, {{ Auth::user()->name }}!
                     </p>
 
+                    <a href="{{ route('student.form') }}"
+                        class="btn btn-primary mb-2">
+                        Add / edit my information
+                    </a>
+
                     <form method="POST"
                         action="{{ route('student.logout') }}">
 

@@ -27,7 +27,7 @@
 
     <input type="password" id="password" name="password"
            class="form-control mb-3"
-           minlength="12" maxlength="72"
+           minlength="6" maxlength="72"
            autocomplete="new-password" required>
 
     <label for="password_confirmation" class="form-label">
@@ -38,7 +38,7 @@
            id="password_confirmation"
            name="password_confirmation"
            class="form-control mb-3"
-           minlength="12" maxlength="72"
+           minlength="6" maxlength="72"
            autocomplete="new-password" required>
 
     <button type="submit" class="btn btn-primary">

@@ -7,6 +7,11 @@ use App\Models\User;
 use App\Services\EmailVerificationService;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Validation\ValidationException;
+use Illuminate\Support\Facades\Gate;
+
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\RateLimiter;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -44,5 +49,29 @@ class AppServiceProvider extends ServiceProvider
                 }
             }
         );
+        Gate::define(
+            'manage-users',
+            fn(User $user) =>
+            $user->role === 'admin'
+                && $user->is_active
+                && $user->hasVerifiedEmail()
+        );
+        Gate::define(
+            'moderate-students',
+            fn(User $user) =>
+            $user->role === 'admin'
+                && $user->is_active
+                && $user->hasVerifiedEmail()
+        );
+
+        RateLimiter::for('contact-form', function (Request $request) {
+            return Limit::perMinutes(10, 2)
+                ->by($request->ip());
+        });
+
+        RateLimiter::for('evaluation-form', function (Request $request) {
+            return Limit::perMinutes(10, 2)
+                ->by($request->ip());
+        });
     }
 }

@@ -19,7 +19,10 @@
         <input type="file" name="card_photo" class="form-control" accept="image/*">
         <div class="form-text">Photo displayed on the public Students card.</div>
         @if(!empty($student->card_photo ?? null))
-            <div class="form-text">Current image: {{ $student->card_photo }}</div>
+            <div class="form-text">
+                <a href="{{ route('student.photo', ['student' => $student, 'field' => 'card_photo']) }}"
+                   target="_blank" rel="noopener noreferrer">View current image</a>
+            </div>
         @endif
     </div>
 
@@ -28,7 +31,10 @@
         <input type="file" name="profile_photo" class="form-control" accept="image/*">
         <div class="form-text">Photo shown after opening the student's profile.</div>
         @if(!empty($student->profile_photo ?? null))
-            <div class="form-text">Current image: {{ $student->profile_photo }}</div>
+            <div class="form-text">
+                <a href="{{ route('student.photo', ['student' => $student, 'field' => 'profile_photo']) }}"
+                   target="_blank" rel="noopener noreferrer">View current image</a>
+            </div>
         @endif
     </div>
 

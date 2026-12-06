@@ -17,6 +17,11 @@ use App\Http\Controllers\EvaluationAdminController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\StudentAuthController;
 use App\Http\Controllers\PasswordResetController;
+use App\Http\Controllers\StudentSubmissionController;
+use App\Http\Controllers\UserAdminController;
+use App\Http\Controllers\StudentModerationController;
+
+
 
 
 Route::middleware('guest')->group(function () {
@@ -25,7 +30,7 @@ Route::middleware('guest')->group(function () {
         ->name('login');
 
     Route::post('/login', [AuthController::class, 'login'])
-        ->middleware('throttle:5,1')
+        ->middleware('throttle:5,1,admin-login')
         ->name('login.store');
 
     Route::view('/register', 'auth.register')
@@ -97,7 +102,7 @@ Route::middleware('guest')->group(function () {
         ->name('password.update');
 });
 
-Route::post('/student/logout', [StudentAuthController::class, 'logout'] )
+Route::post('/student/logout', [StudentAuthController::class, 'logout'])
     ->middleware('auth')
     ->name('student.logout');
 
@@ -150,12 +155,14 @@ Route::get(
 Route::post(
     '/connection/xabar',
     [PortfolioController::class, 'xabarSaqla']
-)->name('xabar.saqla');
+)->middleware('throttle:contact-form')
+    ->name('xabar.saqla');
 
 Route::post(
     '/connection/baho',
     [PortfolioController::class, 'bahoSaqla']
-)->name('baho.saqla');
+)->middleware('throttle:evaluation-form')
+    ->name('baho.saqla');
 
 
 
@@ -261,4 +268,58 @@ Route::prefix('admin')
             '/evaluations/{evaluation}',
             [EvaluationAdminController::class, 'destroy']
         )->name('evaluations.destroy');
+
+        Route::get(
+            '/users',
+            [UserAdminController::class, 'index']
+        )
+            ->name('users.index');
+
+        Route::patch(
+            '/users/{user}',
+            [UserAdminController::class, 'update']
+        )
+            ->name('users.update');
+
+        Route::get(
+            '/student-moderation',
+            [StudentModerationController::class, 'index']
+        )
+            ->name('students.moderation.index');
+
+        Route::patch(
+            '/student-moderation/{student}',
+            [StudentModerationController::class, 'update']
+        )
+            ->name('students.moderation.update');
     });
+
+Route::prefix('student')
+    ->name('student.')
+    ->middleware([
+        'auth',
+        'active',
+        'role:standard_user,extended_user'
+    ])
+    ->group(function () {
+
+        Route::get(
+            '/information',
+            [StudentSubmissionController::class, 'form']
+        )
+            ->name('form');
+
+        Route::post(
+            '/information',
+            [StudentSubmissionController::class, 'store']
+        )
+            ->middleware('throttle:3,1,student-save')
+            ->name('store');
+    });
+
+Route::get(
+    '/student-photos/{student}/{field}',
+    [StudentSubmissionController::class, 'photo']
+)
+    ->whereIn('field', ['card_photo', 'profile_photo'])
+    ->name('student.photo');

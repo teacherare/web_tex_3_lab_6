@@ -53,7 +53,7 @@ class PasswordResetController extends Controller
             'password' => [
                 'required',
                 'string',
-                'min:12',
+                'min:6',
                 'max:72',
                 'confirmed',
                 function ($attribute, $value, $fail) {

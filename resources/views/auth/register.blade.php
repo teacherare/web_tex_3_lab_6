@@ -81,7 +81,7 @@
             id="password"
             name="password"
             class="form-control"
-            minlength="12"
+            minlength="6"
             maxlength="72"
             autocomplete="new-password"
             required>
@@ -118,7 +118,7 @@
     </div>
 
     <div id="passwordHelp" class="form-text mb-3">
-        Password must contain at least 12 characters.
+        Password must contain at least 6 characters.
     </div>
 
     {{-- Confirm password --}}
@@ -133,7 +133,7 @@
             id="password_confirmation"
             name="password_confirmation"
             class="form-control"
-            minlength="12"
+            minlength="6"
             maxlength="72"
             autocomplete="new-password"
             required>
@@ -293,7 +293,7 @@
                 new TextEncoder().encode(password.value).length;
 
             const validPassword =
-                passwordLength >= 12 &&
+                passwordLength >= 6 &&
                 passwordLength <= 72 &&
                 passwordBytes <= 72;
 
@@ -319,7 +319,7 @@
                 passwordHelp.className = 'form-text mb-3';
 
                 passwordHelp.textContent =
-                    'Password must contain at least 12 characters.';
+                    'Password must contain at least 6 characters.';
 
             } else if (!validPassword) {
 
@@ -332,7 +332,7 @@
                 passwordHelp.textContent =
                     passwordBytes > 72 ?
                     'Password must not exceed 72 bytes.' :
-                    'Password must contain 12–72 characters.';
+                    'Password must contain 6–72 characters.';
 
             } else {
 

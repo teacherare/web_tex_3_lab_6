@@ -43,6 +43,11 @@
                     <a href="{{ url('/admin/publications') }}" class="list-group-item list-group-item-action bg-dark text-white border-secondary">Publications</a>
                     <a href="{{ url('/admin/teaching') }}" class="list-group-item list-group-item-action bg-dark text-white border-secondary">Teaching</a>
                     <a href="{{ url('/admin/students') }}" class="list-group-item list-group-item-action bg-dark text-white border-secondary">Students</a>
+                    <a href="{{ route('admin.users.index') }}"
+                        class="list-group-item list-group-item-action
+          bg-dark text-white border-secondary">
+                        Users
+                    </a>
                     <a href="{{ url('/admin/others') }}" class="list-group-item list-group-item-action bg-dark text-white border-secondary">Others</a>
                 </div>
 

@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\Message;
 use App\Models\WebsiteEvaluation;
+use App\Models\Student;
+use App\Models\User;
 
 class PortfolioController extends Controller
 {
@@ -45,10 +47,6 @@ class PortfolioController extends Controller
         );
     }
 
-    public function students()
-    {
-        return view('sahifalar.students');
-    }
 
     public function other()
     {
@@ -151,5 +149,44 @@ class PortfolioController extends Controller
                 'muvaffaqiyotli_baho',
                 'Web sayt muvaffaqiyatli baholandi!'
             );
+    }
+
+    public function students()
+    {
+        $query = Student::query()
+            ->leftJoin('users', 'students.user_id', '=', 'users.id')
+            ->where('students.status', 'approved')
+            ->where(function ($q) {
+                $q->whereNull('students.user_id')
+                    ->orWhere(function ($q) {
+                        $q->where('users.is_active', true)
+                            ->whereNotNull('users.email_verified_at');
+                    });
+            })
+            ->orderByRaw("COALESCE(NULLIF(TRIM(users.surname), ''),
+            SUBSTRING_INDEX(TRIM(students.name), ' ', 1))")
+            ->orderBy('students.name')
+            ->orderBy('students.id');
+
+        $categories = [
+            'bachelor' => 'bakalavr_1',
+            'master' => 'magistr_1',
+            'other' => 'boshqa',
+        ];
+
+        $studentsByCategory = [];
+
+        foreach ($categories as $category => $anchor) {
+            $studentsByCategory[$category] = (clone $query)
+                ->where('students.category', $category)
+                ->paginate(8, ['students.*'], $category . '_page')
+                ->withQueryString()
+                ->fragment($anchor);
+        }
+
+        return view(
+            'sahifalar.students',
+            compact('studentsByCategory')
+        );
     }
 }
